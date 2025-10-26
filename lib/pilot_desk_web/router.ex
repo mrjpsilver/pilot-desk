@@ -22,6 +22,7 @@ defmodule PilotDeskWeb.Router do
     live "/signals", SignalsLive
     live "/positions", PositionsLive
     live "/journal", JournalLive
+    live "/strategies", StrategiesLive
   end
 
   # Other scopes may use custom stacks.
