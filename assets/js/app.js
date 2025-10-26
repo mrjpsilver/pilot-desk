@@ -25,11 +25,86 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/pilot_desk"
 import topbar from "../vendor/topbar"
 
+// TradingChart hook for Lightweight Charts
+const TradingChart = {
+  mounted() {
+    // Load Lightweight Charts library dynamically
+    if (!window.LightweightCharts) {
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js';
+      script.onload = () => this.initChart();
+      document.head.appendChild(script);
+    } else {
+      this.initChart();
+    }
+
+    // Listen for chart updates from server
+    this.handleEvent("update-chart", ({data}) => {
+      if (this.candlestickSeries) {
+        this.candlestickSeries.setData(data);
+        this.chart.timeScale().fitContent();
+      }
+    });
+  },
+
+  initChart() {
+    const chartData = JSON.parse(this.el.dataset.chartData);
+
+    this.chart = window.LightweightCharts.createChart(this.el, {
+      width: this.el.clientWidth,
+      height: 600,
+      layout: {
+        background: { color: 'transparent' },
+        textColor: '#9CA3AF',
+      },
+      grid: {
+        vertLines: { color: '#374151' },
+        horzLines: { color: '#374151' },
+      },
+      crosshair: {
+        mode: window.LightweightCharts.CrosshairMode.Normal,
+      },
+      timeScale: {
+        timeVisible: true,
+        secondsVisible: false,
+      },
+    });
+
+    this.candlestickSeries = this.chart.addCandlestickSeries({
+      upColor: '#10B981',
+      downColor: '#EF4444',
+      borderVisible: false,
+      wickUpColor: '#10B981',
+      wickDownColor: '#EF4444',
+    });
+
+    this.candlestickSeries.setData(chartData);
+    this.chart.timeScale().fitContent();
+
+    // Handle window resize
+    this.resizeObserver = new ResizeObserver(entries => {
+      if (entries.length === 0 || !this.chart) return;
+      const newWidth = entries[0].contentRect.width;
+      this.chart.applyOptions({ width: newWidth });
+    });
+    this.resizeObserver.observe(this.el);
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.remove();
+    }
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    }
+  }
+};
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks},
+  hooks: {...colocatedHooks, TradingChart},
 })
 
 // Show progress bar on live navigation and form submits

@@ -21,6 +21,7 @@ defmodule PilotDeskWeb.Router do
     live "/watchlist", WatchlistLive
     live "/signals", SignalsLive
     live "/positions", PositionsLive
+    live "/charts", ChartsLive
     live "/journal", JournalLive
     live "/strategies", StrategiesLive
     live "/settings", SettingsLive

@@ -252,6 +252,13 @@ defmodule PilotDeskWeb.Layouts do
         />
 
         <.nav_item
+          icon="hero-chart-bar-square"
+          label="Charts"
+          path={~p"/charts"}
+          active={@current_page == :charts}
+        />
+
+        <.nav_item
           icon="hero-book-open"
           label="Journal"
           path={~p"/journal"}
