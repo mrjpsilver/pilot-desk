@@ -18,6 +18,7 @@ defmodule PilotDeskWeb.Router do
     pipe_through :browser
 
     live "/", DashboardLive
+    live "/watchlist", WatchlistLive
   end
 
   # Other scopes may use custom stacks.
