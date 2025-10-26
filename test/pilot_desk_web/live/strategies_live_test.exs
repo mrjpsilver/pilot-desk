@@ -65,11 +65,13 @@ defmodule PilotDeskWeb.StrategiesLiveTest do
 
     # Submit new strategy
     view
-    |> form("form", strategy: %{
-      name: "Test Strategy",
-      description: "This is a test strategy",
-      type: "momentum"
-    })
+    |> form("form",
+      strategy: %{
+        name: "Test Strategy",
+        description: "This is a test strategy",
+        type: "momentum"
+      }
+    )
     |> render_submit()
 
     assert render(view) =~ "Strategy created"

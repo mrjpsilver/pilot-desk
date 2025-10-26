@@ -12,7 +12,10 @@ defmodule PilotDeskWeb.JournalLive do
      |> assign(:current_page, :journal)
      |> assign(:filter, :all)
      |> assign(:show_form, false)
-     |> assign(:entry_form, to_form(%{"title" => "", "content" => "", "tags" => "", "mood" => "neutral"}, as: :entry))
+     |> assign(
+       :entry_form,
+       to_form(%{"title" => "", "content" => "", "tags" => "", "mood" => "neutral"}, as: :entry)
+     )
      |> assign(:entries_map, Map.new(entries, fn entry -> {entry.id, entry} end))
      |> assign(:entry_count, length(entries))
      |> stream(:entries, entries)}
@@ -23,7 +26,8 @@ defmodule PilotDeskWeb.JournalLive do
       %{
         id: "entry_1",
         title: "Strong AAPL Momentum Trade",
-        content: "Entered AAPL long at $176.18 based on breakout above resistance. Strong volume confirmed the move. Set stop at $174 (1.2% risk) and target at $182 (3.3% reward). Risk/reward ratio of 2.75:1 was excellent. Trade is playing out well so far with unrealized gain of +1.3%.",
+        content:
+          "Entered AAPL long at $176.18 based on breakout above resistance. Strong volume confirmed the move. Set stop at $174 (1.2% risk) and target at $182 (3.3% reward). Risk/reward ratio of 2.75:1 was excellent. Trade is playing out well so far with unrealized gain of +1.3%.",
         mood: :positive,
         tags: ["momentum", "breakout", "AAPL"],
         trade_reference: "AAPL LONG",
@@ -33,7 +37,8 @@ defmodule PilotDeskWeb.JournalLive do
       %{
         id: "entry_2",
         title: "Lesson: Patience in Entry Timing",
-        content: "Waited for NVDA to pull back to support instead of chasing the initial spike. This patience resulted in a much better entry price and risk/reward setup. The 30-minute consolidation gave me the confirmation I needed.",
+        content:
+          "Waited for NVDA to pull back to support instead of chasing the initial spike. This patience resulted in a much better entry price and risk/reward setup. The 30-minute consolidation gave me the confirmation I needed.",
         mood: :neutral,
         tags: ["lesson", "patience", "entry-timing", "NVDA"],
         trade_reference: "NVDA LONG",
@@ -43,7 +48,8 @@ defmodule PilotDeskWeb.JournalLive do
       %{
         id: "entry_3",
         title: "TSLA Short - Perfect Setup",
-        content: "Bearish divergence on RSI with price making new highs. Volume declining on the move up. Entered short at $199.76 with conviction. This is exactly the type of setup I've been studying. Stop set at $205 to allow for some wiggle room.",
+        content:
+          "Bearish divergence on RSI with price making new highs. Volume declining on the move up. Entered short at $199.76 with conviction. This is exactly the type of setup I've been studying. Stop set at $205 to allow for some wiggle room.",
         mood: :positive,
         tags: ["short", "divergence", "RSI", "TSLA"],
         trade_reference: "TSLA SHORT",
@@ -53,7 +59,8 @@ defmodule PilotDeskWeb.JournalLive do
       %{
         id: "entry_4",
         title: "Mistake: MSFT Stop Too Tight",
-        content: "Got stopped out of MSFT for a loss because my stop was too tight. In hindsight, I should have given it more breathing room below the recent low. The setup was correct but my risk management was flawed. Will increase stop distance to 1.5 ATR instead of 1 ATR.",
+        content:
+          "Got stopped out of MSFT for a loss because my stop was too tight. In hindsight, I should have given it more breathing room below the recent low. The setup was correct but my risk management was flawed. Will increase stop distance to 1.5 ATR instead of 1 ATR.",
         mood: :negative,
         tags: ["mistake", "stop-loss", "risk-management", "MSFT"],
         trade_reference: "MSFT LONG",
@@ -63,7 +70,8 @@ defmodule PilotDeskWeb.JournalLive do
       %{
         id: "entry_5",
         title: "Market Analysis - Tech Strength",
-        content: "Overall tech sector showing strength. NVDA, AAPL, and GOOGL all near highs. However, watching for signs of exhaustion. VIX is low which could indicate complacency. Planning to be more selective with entries and possibly scale down position sizes if volatility picks up.",
+        content:
+          "Overall tech sector showing strength. NVDA, AAPL, and GOOGL all near highs. However, watching for signs of exhaustion. VIX is low which could indicate complacency. Planning to be more selective with entries and possibly scale down position sizes if volatility picks up.",
         mood: :neutral,
         tags: ["market-analysis", "tech-sector", "risk"],
         trade_reference: nil,
@@ -73,7 +81,8 @@ defmodule PilotDeskWeb.JournalLive do
       %{
         id: "entry_6",
         title: "Win: GOOGL Profit Target Hit",
-        content: "GOOGL hit my profit target exactly where I planned it. Took profits at $145.63 for a +1.3% gain. The discipline to set targets and actually take profits when hit is improving. Previously I would have gotten greedy and held too long.",
+        content:
+          "GOOGL hit my profit target exactly where I planned it. Took profits at $145.63 for a +1.3% gain. The discipline to set targets and actually take profits when hit is improving. Previously I would have gotten greedy and held too long.",
         mood: :positive,
         tags: ["win", "discipline", "profit-target", "GOOGL"],
         trade_reference: "GOOGL LONG",
@@ -102,7 +111,8 @@ defmodule PilotDeskWeb.JournalLive do
     mood = entry_params["mood"]
 
     if title != "" and content != "" do
-      tags = tags_input |> String.split(",") |> Enum.map(&String.trim/1) |> Enum.reject(&(&1 == ""))
+      tags =
+        tags_input |> String.split(",") |> Enum.map(&String.trim/1) |> Enum.reject(&(&1 == ""))
 
       new_entry = %{
         id: "entry_#{System.unique_integer([:positive])}",
@@ -121,7 +131,10 @@ defmodule PilotDeskWeb.JournalLive do
        |> assign(:entry_count, socket.assigns.entry_count + 1)
        |> stream_insert(:entries, new_entry, at: 0)
        |> assign(:show_form, false)
-       |> assign(:entry_form, to_form(%{"title" => "", "content" => "", "tags" => "", "mood" => "neutral"}, as: :entry))
+       |> assign(
+         :entry_form,
+         to_form(%{"title" => "", "content" => "", "tags" => "", "mood" => "neutral"}, as: :entry)
+       )
        |> put_flash(:info, "Journal entry created")}
     else
       {:noreply, put_flash(socket, :error, "Please fill in title and content")}
@@ -169,8 +182,7 @@ defmodule PilotDeskWeb.JournalLive do
             phx-click="toggle_form"
             class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
           >
-            <.icon name="hero-plus" class="w-5 h-5" />
-            New Entry
+            <.icon name="hero-plus" class="w-5 h-5" /> New Entry
           </button>
         </div>
 
@@ -229,7 +241,11 @@ defmodule PilotDeskWeb.JournalLive do
                 <.input
                   field={@entry_form[:mood]}
                   type="select"
-                  options={[{"Positive", "positive"}, {"Neutral", "neutral"}, {"Negative", "negative"}]}
+                  options={[
+                    {"Positive", "positive"},
+                    {"Neutral", "neutral"},
+                    {"Negative", "negative"}
+                  ]}
                   class="w-full"
                 />
               </div>
@@ -273,7 +289,8 @@ defmodule PilotDeskWeb.JournalLive do
               class={[
                 "px-3 py-1 text-sm font-medium rounded transition-colors",
                 @filter == :positive && "bg-green-600 text-white",
-                @filter != :positive && "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                @filter != :positive &&
+                  "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
               ]}
             >
               Wins
@@ -284,7 +301,8 @@ defmodule PilotDeskWeb.JournalLive do
               class={[
                 "px-3 py-1 text-sm font-medium rounded transition-colors",
                 @filter == :negative && "bg-red-600 text-white",
-                @filter != :negative && "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                @filter != :negative &&
+                  "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
               ]}
             >
               Lessons
@@ -337,9 +355,12 @@ defmodule PilotDeskWeb.JournalLive do
                   </h3>
                   <span class={[
                     "px-2 py-1 text-xs font-medium rounded",
-                    entry.mood == :positive && "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
-                    entry.mood == :neutral && "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200",
-                    entry.mood == :negative && "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
+                    entry.mood == :positive &&
+                      "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
+                    entry.mood == :neutral &&
+                      "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200",
+                    entry.mood == :negative &&
+                      "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
                   ]}>
                     {case entry.mood do
                       :positive -> "Win"
@@ -382,7 +403,10 @@ defmodule PilotDeskWeb.JournalLive do
               </span>
             </div>
 
-            <div :if={entry.performance_notes != ""} class="border-t border-gray-200 dark:border-gray-700 pt-3">
+            <div
+              :if={entry.performance_notes != ""}
+              class="border-t border-gray-200 dark:border-gray-700 pt-3"
+            >
               <div class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
                 Performance Notes
               </div>

@@ -3,6 +3,14 @@ defmodule PilotDeskWeb.ChartsLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    # Subscribe to real-time market data updates if connected
+    if connected?(socket) do
+      PilotDesk.MarketData.Server.subscribe_all()
+    end
+
+    # Get initial chart data from MarketData server
+    chart_data = PilotDesk.MarketData.Server.get_ohlcv("AAPL", "15m", 26)
+
     {:ok,
      socket
      |> assign(:page_title, "Charts")
@@ -10,7 +18,8 @@ defmodule PilotDeskWeb.ChartsLive do
      |> assign(:current_page, :charts)
      |> assign(:selected_symbol, "AAPL")
      |> assign(:selected_timeframe, "15m")
-     |> assign(:chart_data, generate_mock_ohlcv("AAPL", "15m"))
+     |> assign(:chart_data, chart_data)
+     |> assign(:current_price, get_current_price(chart_data))
      |> assign(:indicators, %{
        rsi: 64.2,
        macd: 1.23,
@@ -21,93 +30,42 @@ defmodule PilotDeskWeb.ChartsLive do
      })}
   end
 
-  defp generate_mock_ohlcv(symbol, timeframe) do
-    # Generate realistic OHLCV data for the past trading session
-    base_price = case symbol do
-      "AAPL" -> 178.00
-      "MSFT" -> 412.00
-      "GOOGL" -> 145.00
-      "TSLA" -> 195.00
-      "NVDA" -> 875.00
-      _ -> 100.00
-    end
-
-    candle_count = case timeframe do
-      "1m" -> 390   # 6.5 hours of trading
-      "5m" -> 78    # 6.5 hours
-      "15m" -> 26   # 6.5 hours
-      "1h" -> 7     # Last 7 hours
-      "4h" -> 6     # Last 24 hours
-      "1d" -> 30    # Last 30 days
-      _ -> 26
-    end
-
-    # Generate time increment in seconds
-    time_increment = case timeframe do
-      "1m" -> 60
-      "5m" -> 300
-      "15m" -> 900
-      "1h" -> 3600
-      "4h" -> 14400
-      "1d" -> 86400
-      _ -> 900
-    end
-
-    # Start from current time and go backwards
-    end_time = DateTime.utc_now() |> DateTime.to_unix()
-    start_time = end_time - (candle_count * time_increment)
-
-    # Generate candles with realistic price movement
-    {candles, _last_close} = Enum.reduce(0..(candle_count - 1), {[], base_price}, fn i, {acc, prev_close} ->
-      time = start_time + (i * time_increment)
-
-      # Random price movement (-2% to +2%)
-      change_percent = (:rand.uniform(400) - 200) / 10000
-
-      open = prev_close
-      close = Float.round(open * (1 + change_percent), 2)
-
-      # High and low with realistic wicks
-      high = Float.round(max(open, close) * (1 + :rand.uniform(50) / 10000), 2)
-      low = Float.round(min(open, close) * (1 - :rand.uniform(50) / 10000), 2)
-
-      # Volume varies
-      volume = :rand.uniform(1000000) + 500000
-
-      candle = %{
-        time: time,
-        open: open,
-        high: high,
-        low: low,
-        close: close,
-        volume: volume
-      }
-
-      {[candle | acc], close}
-    end)
-
-    Enum.reverse(candles)
-  end
-
   @impl true
   def handle_event("change_symbol", %{"symbol" => symbol}, socket) do
-    chart_data = generate_mock_ohlcv(symbol, socket.assigns.selected_timeframe)
+    # Get appropriate candle count for current timeframe
+    candle_count = get_candle_count(socket.assigns.selected_timeframe)
+
+    chart_data =
+      PilotDesk.MarketData.Server.get_ohlcv(
+        symbol,
+        socket.assigns.selected_timeframe,
+        candle_count
+      )
 
     {:noreply,
      socket
      |> assign(:selected_symbol, symbol)
      |> assign(:chart_data, chart_data)
+     |> assign(:current_price, get_current_price(chart_data))
      |> push_event("update-chart", %{data: chart_data})}
   end
 
   @impl true
   def handle_event("change_timeframe", %{"timeframe" => timeframe}, socket) do
-    chart_data = generate_mock_ohlcv(socket.assigns.selected_symbol, timeframe)
+    candle_count = get_candle_count(timeframe)
+
+    chart_data =
+      PilotDesk.MarketData.Server.get_ohlcv(
+        socket.assigns.selected_symbol,
+        timeframe,
+        candle_count
+      )
 
     {:noreply,
      socket
      |> assign(:selected_timeframe, timeframe)
      |> assign(:chart_data, chart_data)
+     |> assign(:current_price, get_current_price(chart_data))
      |> push_event("update-chart", %{data: chart_data})}
   end
 
@@ -115,6 +73,80 @@ defmodule PilotDeskWeb.ChartsLive do
   def handle_event("change_mode", %{"mode" => mode}, socket) do
     mode_atom = String.to_existing_atom(mode)
     {:noreply, assign(socket, :current_mode, mode_atom)}
+  end
+
+  @impl true
+  def handle_info({:market_update, market_data}, socket) do
+    # Update current price and push real-time candle update if we're watching this symbol
+    socket =
+      case Map.get(market_data, socket.assigns.selected_symbol) do
+        nil ->
+          socket
+
+        data ->
+          # Round current time to the selected timeframe bucket
+          # This ensures we update the CURRENT candle, not create a new one every second
+          bucket_time = get_candle_bucket_time(socket.assigns.selected_timeframe)
+
+          candle = %{
+            time: bucket_time,
+            open: data.open,
+            high: data.high,
+            low: data.low,
+            close: data.price,
+            volume: data.volume
+          }
+
+          socket
+          |> assign(:current_price, data.price)
+          |> push_event("realtime-update", %{candle: candle})
+      end
+
+    {:noreply, socket}
+  end
+
+  defp get_candle_count(timeframe) do
+    case timeframe do
+      # 6.5 hours of trading
+      "1m" -> 390
+      # 6.5 hours
+      "5m" -> 78
+      # 6.5 hours
+      "15m" -> 26
+      # Last 7 hours
+      "1h" -> 7
+      # Last 24 hours
+      "4h" -> 6
+      # Last 30 days
+      "1d" -> 30
+      _ -> 26
+    end
+  end
+
+  defp get_current_price(chart_data) do
+    case List.last(chart_data) do
+      nil -> 0.0
+      candle -> candle.close
+    end
+  end
+
+  defp get_candle_bucket_time(timeframe) do
+    now = DateTime.utc_now() |> DateTime.to_unix()
+
+    # Get bucket size in seconds
+    bucket_size =
+      case timeframe do
+        "1m" -> 60
+        "5m" -> 300
+        "15m" -> 900
+        "1h" -> 3600
+        "4h" -> 14400
+        "1d" -> 86400
+        _ -> 900
+      end
+
+    # Round down to the start of the current bucket
+    div(now, bucket_size) * bucket_size
   end
 
   @impl true
@@ -140,7 +172,8 @@ defmodule PilotDeskWeb.ChartsLive do
                   class={[
                     "px-3 py-1 text-sm font-medium rounded transition-colors",
                     @selected_symbol == symbol && "bg-blue-600 text-white",
-                    @selected_symbol != symbol && "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    @selected_symbol != symbol &&
+                      "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                   ]}
                 >
                   {symbol}
@@ -160,7 +193,8 @@ defmodule PilotDeskWeb.ChartsLive do
                 class={[
                   "px-3 py-1 text-sm font-medium rounded transition-colors",
                   @selected_timeframe == tf && "bg-blue-600 text-white",
-                  @selected_timeframe != tf && "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                  @selected_timeframe != tf &&
+                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                 ]}
               >
                 {tf}
@@ -174,6 +208,7 @@ defmodule PilotDeskWeb.ChartsLive do
           <div
             id="chart-container"
             phx-hook="TradingChart"
+            phx-update="ignore"
             data-chart-data={Jason.encode!(@chart_data)}
             class="w-full"
             style="height: 600px;"
@@ -194,7 +229,8 @@ defmodule PilotDeskWeb.ChartsLive do
                   "text-sm font-semibold",
                   @indicators.rsi > 70 && "text-red-600 dark:text-red-400",
                   @indicators.rsi < 30 && "text-green-600 dark:text-green-400",
-                  @indicators.rsi >= 30 and @indicators.rsi <= 70 && "text-gray-900 dark:text-gray-100"
+                  (@indicators.rsi >= 30 and @indicators.rsi <= 70) &&
+                    "text-gray-900 dark:text-gray-100"
                 ]}>
                   {@indicators.rsi}
                 </span>
@@ -252,6 +288,12 @@ defmodule PilotDeskWeb.ChartsLive do
                 </span>
               </div>
               <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600 dark:text-gray-400">Current Price</span>
+                <span class="text-lg font-bold text-blue-600 dark:text-blue-400">
+                  ${:erlang.float_to_binary(@current_price, decimals: 2)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
                 <span class="text-sm text-gray-600 dark:text-gray-400">Timeframe</span>
                 <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">
                   {@selected_timeframe}
@@ -270,10 +312,15 @@ defmodule PilotDeskWeb.ChartsLive do
         <%!-- Chart Instructions --%>
         <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
           <div class="flex items-start gap-3">
-            <.icon name="hero-information-circle" class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
+            <.icon
+              name="hero-information-circle"
+              class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5"
+            />
             <div class="text-sm text-blue-800 dark:text-blue-200">
               <p class="font-medium mb-1">Chart Controls</p>
-              <p>Use mouse wheel to zoom, click and drag to pan. Select different symbols and timeframes above to update the chart.</p>
+              <p>
+                Use mouse wheel to zoom, click and drag to pan. Select different symbols and timeframes above to update the chart.
+              </p>
             </div>
           </div>
         </div>

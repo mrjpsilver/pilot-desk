@@ -19,7 +19,23 @@ defmodule PilotDesk.Journal.Entry do
   @doc false
   def changeset(entry, attrs) do
     entry
-    |> cast(attrs, [:symbol, :entry_date, :pre_trade_plan, :execution_notes, :post_trade_review, :emotional_state, :tags])
-    |> validate_required([:symbol, :entry_date, :pre_trade_plan, :execution_notes, :post_trade_review, :emotional_state, :tags])
+    |> cast(attrs, [
+      :symbol,
+      :entry_date,
+      :pre_trade_plan,
+      :execution_notes,
+      :post_trade_review,
+      :emotional_state,
+      :tags
+    ])
+    |> validate_required([
+      :symbol,
+      :entry_date,
+      :pre_trade_plan,
+      :execution_notes,
+      :post_trade_review,
+      :emotional_state,
+      :tags
+    ])
   end
 end

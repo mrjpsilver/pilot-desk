@@ -66,12 +66,14 @@ defmodule PilotDeskWeb.JournalLiveTest do
 
     # Submit new entry
     view
-    |> form("form", entry: %{
-      title: "Test Entry",
-      content: "This is a test entry content",
-      tags: "test, example",
-      mood: "positive"
-    })
+    |> form("form",
+      entry: %{
+        title: "Test Entry",
+        content: "This is a test entry content",
+        tags: "test, example",
+        mood: "positive"
+      }
+    )
     |> render_submit()
 
     assert render(view) =~ "Journal entry created"

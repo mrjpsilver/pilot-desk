@@ -175,7 +175,9 @@ defmodule PilotDeskWeb.ChartsLiveTest do
 
     html = render(view)
     # Should show numeric values
-    assert html =~ "64.2"  # RSI
-    assert html =~ "1.23"  # MACD
+    # RSI
+    assert html =~ "64.2"
+    # MACD
+    assert html =~ "1.23"
   end
 end

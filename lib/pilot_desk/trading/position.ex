@@ -21,7 +21,29 @@ defmodule PilotDesk.Trading.Position do
   @doc false
   def changeset(position, attrs) do
     position
-    |> cast(attrs, [:symbol, :quantity, :entry_price, :current_price, :entry_time, :exit_time, :exit_price, :status, :unrealized_pnl, :realized_pnl])
-    |> validate_required([:symbol, :quantity, :entry_price, :current_price, :entry_time, :exit_time, :exit_price, :status, :unrealized_pnl, :realized_pnl])
+    |> cast(attrs, [
+      :symbol,
+      :quantity,
+      :entry_price,
+      :current_price,
+      :entry_time,
+      :exit_time,
+      :exit_price,
+      :status,
+      :unrealized_pnl,
+      :realized_pnl
+    ])
+    |> validate_required([
+      :symbol,
+      :quantity,
+      :entry_price,
+      :current_price,
+      :entry_time,
+      :exit_time,
+      :exit_price,
+      :status,
+      :unrealized_pnl,
+      :realized_pnl
+    ])
   end
 end

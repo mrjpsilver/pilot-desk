@@ -34,26 +34,103 @@ defmodule PilotDeskWeb.DashboardLive do
 
   defp mock_recent_trades do
     [
-      %{id: 1, symbol: "AAPL", side: :buy, quantity: 50, price: 178.25, time: ~U[2025-01-26 14:32:00Z], pnl: nil},
-      %{id: 2, symbol: "MSFT", side: :sell, quantity: 30, price: 412.50, time: ~U[2025-01-26 13:15:00Z], pnl: 245.00},
-      %{id: 3, symbol: "TSLA", side: :buy, quantity: 20, price: 195.75, time: ~U[2025-01-26 11:20:00Z], pnl: nil},
-      %{id: 4, symbol: "NVDA", side: :sell, quantity: 15, price: 875.30, time: ~U[2025-01-26 10:05:00Z], pnl: -125.50}
+      %{
+        id: 1,
+        symbol: "AAPL",
+        side: :buy,
+        quantity: 50,
+        price: 178.25,
+        time: ~U[2025-01-26 14:32:00Z],
+        pnl: nil
+      },
+      %{
+        id: 2,
+        symbol: "MSFT",
+        side: :sell,
+        quantity: 30,
+        price: 412.50,
+        time: ~U[2025-01-26 13:15:00Z],
+        pnl: 245.00
+      },
+      %{
+        id: 3,
+        symbol: "TSLA",
+        side: :buy,
+        quantity: 20,
+        price: 195.75,
+        time: ~U[2025-01-26 11:20:00Z],
+        pnl: nil
+      },
+      %{
+        id: 4,
+        symbol: "NVDA",
+        side: :sell,
+        quantity: 15,
+        price: 875.30,
+        time: ~U[2025-01-26 10:05:00Z],
+        pnl: -125.50
+      }
     ]
   end
 
   defp mock_active_positions do
     [
-      %{symbol: "AAPL", quantity: 50, entry_price: 178.25, current_price: 180.50, unrealized_pnl: 112.50, pnl_percent: 1.26},
-      %{symbol: "TSLA", quantity: 20, entry_price: 195.75, current_price: 192.30, unrealized_pnl: -69.00, pnl_percent: -1.76},
-      %{symbol: "GOOGL", quantity: 40, entry_price: 142.80, current_price: 145.20, unrealized_pnl: 96.00, pnl_percent: 1.68}
+      %{
+        symbol: "AAPL",
+        quantity: 50,
+        entry_price: 178.25,
+        current_price: 180.50,
+        unrealized_pnl: 112.50,
+        pnl_percent: 1.26
+      },
+      %{
+        symbol: "TSLA",
+        quantity: 20,
+        entry_price: 195.75,
+        current_price: 192.30,
+        unrealized_pnl: -69.00,
+        pnl_percent: -1.76
+      },
+      %{
+        symbol: "GOOGL",
+        quantity: 40,
+        entry_price: 142.80,
+        current_price: 145.20,
+        unrealized_pnl: 96.00,
+        pnl_percent: 1.68
+      }
     ]
   end
 
   defp mock_signals do
     [
-      %{id: 1, symbol: "SPY", type: :buy, confidence: 0.85, price_target: 485.00, reason: "EMA crossover + RSI oversold", time: ~U[2025-01-26 15:20:00Z]},
-      %{id: 2, symbol: "QQQ", type: :sell, confidence: 0.72, price_target: 425.00, reason: "Resistance at 430 + volume declining", time: ~U[2025-01-26 15:10:00Z]},
-      %{id: 3, symbol: "AMD", type: :buy, confidence: 0.68, price_target: 175.00, reason: "Breakout from consolidation", time: ~U[2025-01-26 14:45:00Z]}
+      %{
+        id: 1,
+        symbol: "SPY",
+        type: :buy,
+        confidence: 0.85,
+        price_target: 485.00,
+        reason: "EMA crossover + RSI oversold",
+        time: ~U[2025-01-26 15:20:00Z]
+      },
+      %{
+        id: 2,
+        symbol: "QQQ",
+        type: :sell,
+        confidence: 0.72,
+        price_target: 425.00,
+        reason: "Resistance at 430 + volume declining",
+        time: ~U[2025-01-26 15:10:00Z]
+      },
+      %{
+        id: 3,
+        symbol: "AMD",
+        type: :buy,
+        confidence: 0.68,
+        price_target: 175.00,
+        reason: "Breakout from consolidation",
+        time: ~U[2025-01-26 14:45:00Z]
+      }
     ]
   end
 
@@ -161,23 +238,39 @@ defmodule PilotDeskWeb.DashboardLive do
               <table class="w-full">
                 <thead class="bg-gray-50 dark:bg-gray-900">
                   <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Symbol</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Side</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Qty</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Price</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Time</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">P&L</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                      Symbol
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                      Side
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                      Qty
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                      Price
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                      Time
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                      P&L
+                    </th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                   <%= for trade <- @recent_trades do %>
                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                      <td class="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">{trade.symbol}</td>
+                      <td class="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">
+                        {trade.symbol}
+                      </td>
                       <td class="px-6 py-4">
                         <span class={[
                           "px-2 py-1 text-xs font-medium rounded-full",
-                          trade.side == :buy && "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-                          trade.side == :sell && "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                          trade.side == :buy &&
+                            "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+                          trade.side == :sell &&
+                            "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                         ]}>
                           {String.upcase(to_string(trade.side))}
                         </span>
@@ -312,7 +405,9 @@ defmodule PilotDeskWeb.DashboardLive do
           @position.unrealized_pnl >= 0 && "text-green-600 dark:text-green-400",
           @position.unrealized_pnl < 0 && "text-red-600 dark:text-red-400"
         ]}>
-          {if @position.unrealized_pnl >= 0, do: "+"}${@position.unrealized_pnl} ({if @position.pnl_percent >= 0, do: "+"}#{@position.pnl_percent}%)
+          {if @position.unrealized_pnl >= 0, do: "+"}${@position.unrealized_pnl} ({if @position.pnl_percent >=
+                                                                                        0,
+                                                                                      do: "+"}#{@position.pnl_percent}%)
         </div>
       </div>
     </div>
@@ -330,7 +425,8 @@ defmodule PilotDeskWeb.DashboardLive do
           <span class="font-semibold text-gray-900 dark:text-gray-100">{@signal.symbol}</span>
           <span class={[
             "ml-2 px-2 py-0.5 text-xs font-medium rounded",
-            @signal.type == :buy && "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+            @signal.type == :buy &&
+              "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
             @signal.type == :sell && "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
           ]}>
             {String.upcase(to_string(@signal.type))}

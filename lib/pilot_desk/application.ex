@@ -12,6 +12,8 @@ defmodule PilotDesk.Application do
       PilotDesk.Repo,
       {DNSCluster, query: Application.get_env(:pilot_desk, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: PilotDesk.PubSub},
+      # Start the market data server for real-time price updates
+      PilotDesk.MarketData.Server,
       # Start a worker by calling: PilotDesk.Worker.start_link(arg)
       # {PilotDesk.Worker, arg},
       # Start to serve requests, typically the last entry

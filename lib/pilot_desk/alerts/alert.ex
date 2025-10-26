@@ -18,6 +18,13 @@ defmodule PilotDesk.Alerts.Alert do
   def changeset(alert, attrs) do
     alert
     |> cast(attrs, [:symbol, :alert_type, :condition, :target_price, :triggered_at, :active])
-    |> validate_required([:symbol, :alert_type, :condition, :target_price, :triggered_at, :active])
+    |> validate_required([
+      :symbol,
+      :alert_type,
+      :condition,
+      :target_price,
+      :triggered_at,
+      :active
+    ])
   end
 end

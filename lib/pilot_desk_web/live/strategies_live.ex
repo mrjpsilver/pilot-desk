@@ -12,7 +12,10 @@ defmodule PilotDeskWeb.StrategiesLive do
      |> assign(:current_page, :strategies)
      |> assign(:filter, :all)
      |> assign(:show_form, false)
-     |> assign(:strategy_form, to_form(%{"name" => "", "description" => "", "type" => "momentum"}, as: :strategy))
+     |> assign(
+       :strategy_form,
+       to_form(%{"name" => "", "description" => "", "type" => "momentum"}, as: :strategy)
+     )
      |> assign(:strategies_map, Map.new(strategies, fn strategy -> {strategy.id, strategy} end))
      |> assign(:strategy_count, length(strategies))
      |> assign(:active_count, Enum.count(strategies, fn s -> s.status == :active end))
@@ -24,7 +27,8 @@ defmodule PilotDeskWeb.StrategiesLive do
       %{
         id: "strat_1",
         name: "Momentum Breakout",
-        description: "Identifies stocks breaking out above resistance with strong volume confirmation",
+        description:
+          "Identifies stocks breaking out above resistance with strong volume confirmation",
         type: :momentum,
         status: :active,
         parameters: %{
@@ -68,7 +72,8 @@ defmodule PilotDeskWeb.StrategiesLive do
       %{
         id: "strat_3",
         name: "Trend Following",
-        description: "Follows established trends using moving average crossovers and momentum indicators",
+        description:
+          "Follows established trends using moving average crossovers and momentum indicators",
         type: :trend,
         status: :active,
         parameters: %{
@@ -164,10 +169,16 @@ defmodule PilotDeskWeb.StrategiesLive do
 
         {:noreply,
          socket
-         |> assign(:strategies_map, Map.put(socket.assigns.strategies_map, strategy_id, updated_strategy))
+         |> assign(
+           :strategies_map,
+           Map.put(socket.assigns.strategies_map, strategy_id, updated_strategy)
+         )
          |> assign(:active_count, new_active_count)
          |> stream_insert(:strategies, updated_strategy)
-         |> put_flash(:info, "Strategy #{if new_status == :active, do: "activated", else: "deactivated"}")}
+         |> put_flash(
+           :info,
+           "Strategy #{if new_status == :active, do: "activated", else: "deactivated"}"
+         )}
     end
   end
 
@@ -198,11 +209,17 @@ defmodule PilotDeskWeb.StrategiesLive do
 
       {:noreply,
        socket
-       |> assign(:strategies_map, Map.put(socket.assigns.strategies_map, new_strategy.id, new_strategy))
+       |> assign(
+         :strategies_map,
+         Map.put(socket.assigns.strategies_map, new_strategy.id, new_strategy)
+       )
        |> assign(:strategy_count, socket.assigns.strategy_count + 1)
        |> stream_insert(:strategies, new_strategy, at: 0)
        |> assign(:show_form, false)
-       |> assign(:strategy_form, to_form(%{"name" => "", "description" => "", "type" => "momentum"}, as: :strategy))
+       |> assign(
+         :strategy_form,
+         to_form(%{"name" => "", "description" => "", "type" => "momentum"}, as: :strategy)
+       )
        |> put_flash(:info, "Strategy created")}
     else
       {:noreply, put_flash(socket, :error, "Please fill in all fields")}
@@ -258,8 +275,7 @@ defmodule PilotDeskWeb.StrategiesLive do
             phx-click="toggle_form"
             class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
           >
-            <.icon name="hero-plus" class="w-5 h-5" />
-            New Strategy
+            <.icon name="hero-plus" class="w-5 h-5" /> New Strategy
           </button>
         </div>
 
@@ -366,7 +382,8 @@ defmodule PilotDeskWeb.StrategiesLive do
               class={[
                 "px-3 py-1 text-sm font-medium rounded transition-colors",
                 @filter == :inactive && "bg-gray-600 text-white",
-                @filter != :inactive && "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                @filter != :inactive &&
+                  "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
               ]}
             >
               Inactive
@@ -409,8 +426,10 @@ defmodule PilotDeskWeb.StrategiesLive do
                     </h3>
                     <span class={[
                       "px-2 py-1 text-xs font-medium rounded",
-                      strategy.status == :active && "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
-                      strategy.status == :inactive && "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+                      strategy.status == :active &&
+                        "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
+                      strategy.status == :inactive &&
+                        "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
                     ]}>
                       {strategy.status |> to_string() |> String.capitalize()}
                     </span>
@@ -419,7 +438,10 @@ defmodule PilotDeskWeb.StrategiesLive do
                     {strategy.description}
                   </p>
                   <div class="text-xs text-gray-500 dark:text-gray-400">
-                    Type: <span class="font-medium">{strategy.type |> to_string() |> String.replace("_", " ") |> String.capitalize()}</span>
+                    Type:
+                    <span class="font-medium">
+                      {strategy.type |> to_string() |> String.replace("_", " ") |> String.capitalize()}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -451,9 +473,13 @@ defmodule PilotDeskWeb.StrategiesLive do
                   <div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">Avg Gain/Loss</div>
                     <div class="text-sm font-semibold">
-                      <span class="text-green-600 dark:text-green-400">+{strategy.performance.avg_gain}%</span>
+                      <span class="text-green-600 dark:text-green-400">
+                        +{strategy.performance.avg_gain}%
+                      </span>
                       <span class="text-gray-400 mx-1">/</span>
-                      <span class="text-red-600 dark:text-red-400">{strategy.performance.avg_loss}%</span>
+                      <span class="text-red-600 dark:text-red-400">
+                        {strategy.performance.avg_loss}%
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -466,7 +492,9 @@ defmodule PilotDeskWeb.StrategiesLive do
                 </div>
                 <div class="space-y-2">
                   <div :for={{key, value} <- strategy.parameters} class="flex justify-between text-sm">
-                    <span class="text-gray-600 dark:text-gray-400">{key |> to_string() |> String.replace("_", " ") |> String.capitalize()}:</span>
+                    <span class="text-gray-600 dark:text-gray-400">
+                      {key |> to_string() |> String.replace("_", " ") |> String.capitalize()}:
+                    </span>
                     <span class="font-medium text-gray-900 dark:text-gray-100">{value}</span>
                   </div>
                 </div>
@@ -484,8 +512,10 @@ defmodule PilotDeskWeb.StrategiesLive do
                   phx-value-strategy_id={strategy.id}
                   class={[
                     "flex-1 px-4 py-2 font-medium rounded-lg transition-colors",
-                    strategy.status == :active && "bg-yellow-100 dark:bg-yellow-900 hover:bg-yellow-200 dark:hover:bg-yellow-800 text-yellow-800 dark:text-yellow-200",
-                    strategy.status == :inactive && "bg-green-100 dark:bg-green-900 hover:bg-green-200 dark:hover:bg-green-800 text-green-800 dark:text-green-200"
+                    strategy.status == :active &&
+                      "bg-yellow-100 dark:bg-yellow-900 hover:bg-yellow-200 dark:hover:bg-yellow-800 text-yellow-800 dark:text-yellow-200",
+                    strategy.status == :inactive &&
+                      "bg-green-100 dark:bg-green-900 hover:bg-green-200 dark:hover:bg-green-800 text-green-800 dark:text-green-200"
                   ]}
                 >
                   {if strategy.status == :active, do: "Deactivate", else: "Activate"}

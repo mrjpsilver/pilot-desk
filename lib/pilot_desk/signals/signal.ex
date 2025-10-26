@@ -20,7 +20,27 @@ defmodule PilotDesk.Signals.Signal do
   @doc false
   def changeset(signal, attrs) do
     signal
-    |> cast(attrs, [:symbol, :signal_type, :confidence, :price_target, :stop_loss, :generated_at, :expires_at, :status, :reasoning])
-    |> validate_required([:symbol, :signal_type, :confidence, :price_target, :stop_loss, :generated_at, :expires_at, :status, :reasoning])
+    |> cast(attrs, [
+      :symbol,
+      :signal_type,
+      :confidence,
+      :price_target,
+      :stop_loss,
+      :generated_at,
+      :expires_at,
+      :status,
+      :reasoning
+    ])
+    |> validate_required([
+      :symbol,
+      :signal_type,
+      :confidence,
+      :price_target,
+      :stop_loss,
+      :generated_at,
+      :expires_at,
+      :status,
+      :reasoning
+    ])
   end
 end

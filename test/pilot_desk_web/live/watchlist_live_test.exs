@@ -72,7 +72,9 @@ defmodule PilotDeskWeb.WatchlistLiveTest do
     # Click buy button for AAPL
     html =
       view
-      |> element("button[phx-click='quick_trade'][phx-value-symbol='AAPL'][phx-value-action='buy']")
+      |> element(
+        "button[phx-click='quick_trade'][phx-value-symbol='AAPL'][phx-value-action='buy']"
+      )
       |> render_click()
 
     assert html =~ "Quick buy for AAPL"

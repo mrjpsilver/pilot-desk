@@ -147,9 +147,15 @@ defmodule PilotDeskWeb.PositionsLive do
             Float.round((pos.entry_price - new_price) * pos.quantity, 2)
           end
 
-        unrealized_pl_percent = Float.round(unrealized_pl / (pos.entry_price * pos.quantity) * 100, 2)
+        unrealized_pl_percent =
+          Float.round(unrealized_pl / (pos.entry_price * pos.quantity) * 100, 2)
 
-        %{pos | current_price: new_price, unrealized_pl: unrealized_pl, unrealized_pl_percent: unrealized_pl_percent}
+        %{
+          pos
+          | current_price: new_price,
+            unrealized_pl: unrealized_pl,
+            unrealized_pl_percent: unrealized_pl_percent
+        }
       end)
 
     total_pl = Enum.reduce(updated_positions, 0.0, fn pos, acc -> acc + pos.unrealized_pl end)
@@ -195,8 +201,14 @@ defmodule PilotDeskWeb.PositionsLive do
 
         {:noreply,
          socket
-         |> assign(:open_positions_map, Map.delete(socket.assigns.open_positions_map, position_id))
-         |> assign(:closed_positions_map, Map.put(socket.assigns.closed_positions_map, closed_position.id, closed_position))
+         |> assign(
+           :open_positions_map,
+           Map.delete(socket.assigns.open_positions_map, position_id)
+         )
+         |> assign(
+           :closed_positions_map,
+           Map.put(socket.assigns.closed_positions_map, closed_position.id, closed_position)
+         )
          |> assign(:open_count, socket.assigns.open_count - 1)
          |> assign(:closed_count, socket.assigns.closed_count + 1)
          |> assign(:total_pl, new_total_pl)
@@ -321,7 +333,11 @@ defmodule PilotDeskWeb.PositionsLive do
                   </th>
                 </tr>
               </thead>
-              <tbody id="open-positions" phx-update="stream" class="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody
+                id="open-positions"
+                phx-update="stream"
+                class="divide-y divide-gray-200 dark:divide-gray-700"
+              >
                 <tr id="open-empty-state" class="hidden only:table-row">
                   <td colspan="9" class="text-center py-12">
                     <.icon name="hero-folder-open" class="w-12 h-12 mx-auto text-gray-400 mb-4" />
@@ -349,8 +365,10 @@ defmodule PilotDeskWeb.PositionsLive do
                   <td class="px-6 py-4">
                     <span class={[
                       "px-2 py-1 text-xs font-semibold rounded-full",
-                      position.side == :long && "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
-                      position.side == :short && "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
+                      position.side == :long &&
+                        "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
+                      position.side == :short &&
+                        "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
                     ]}>
                       {position.side |> to_string() |> String.upcase()}
                     </span>
@@ -414,7 +432,10 @@ defmodule PilotDeskWeb.PositionsLive do
         </div>
 
         <%!-- Closed Positions --%>
-        <div :if={@view == :closed} class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+        <div
+          :if={@view == :closed}
+          class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden"
+        >
           <div class="overflow-x-auto">
             <table class="w-full">
               <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
@@ -445,7 +466,11 @@ defmodule PilotDeskWeb.PositionsLive do
                   </th>
                 </tr>
               </thead>
-              <tbody id="closed-positions" phx-update="stream" class="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody
+                id="closed-positions"
+                phx-update="stream"
+                class="divide-y divide-gray-200 dark:divide-gray-700"
+              >
                 <tr id="closed-empty-state" class="hidden only:table-row">
                   <td colspan="8" class="text-center py-12">
                     <.icon name="hero-archive-box" class="w-12 h-12 mx-auto text-gray-400 mb-4" />
@@ -470,8 +495,10 @@ defmodule PilotDeskWeb.PositionsLive do
                   <td class="px-6 py-4">
                     <span class={[
                       "px-2 py-1 text-xs font-semibold rounded-full",
-                      position.side == :long && "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
-                      position.side == :short && "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
+                      position.side == :long &&
+                        "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
+                      position.side == :short &&
+                        "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
                     ]}>
                       {position.side |> to_string() |> String.upcase()}
                     </span>

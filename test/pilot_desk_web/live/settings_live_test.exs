@@ -84,10 +84,12 @@ defmodule PilotDeskWeb.SettingsLiveTest do
     {:ok, view, _html} = live(conn, ~p"/settings")
 
     view
-    |> form("form", preferences: %{
-      notifications_enabled: "true",
-      email_alerts: "false"
-    })
+    |> form("form",
+      preferences: %{
+        notifications_enabled: "true",
+        email_alerts: "false"
+      }
+    )
     |> render_submit()
 
     assert render(view) =~ "Preferences saved successfully"
@@ -125,10 +127,12 @@ defmodule PilotDeskWeb.SettingsLiveTest do
     |> render_click()
 
     view
-    |> form("form", trading: %{
-      default_position_size: "200",
-      max_open_positions: "10"
-    })
+    |> form("form",
+      trading: %{
+        default_position_size: "200",
+        max_open_positions: "10"
+      }
+    )
     |> render_submit()
 
     assert render(view) =~ "Trading settings saved successfully"
@@ -189,10 +193,12 @@ defmodule PilotDeskWeb.SettingsLiveTest do
     |> render_click()
 
     view
-    |> form("form", risk: %{
-      max_risk_per_trade: "3.0",
-      max_daily_loss: "1000.0"
-    })
+    |> form("form",
+      risk: %{
+        max_risk_per_trade: "3.0",
+        max_daily_loss: "1000.0"
+      }
+    )
     |> render_submit()
 
     assert render(view) =~ "Risk management settings saved successfully"
@@ -257,10 +263,12 @@ defmodule PilotDeskWeb.SettingsLiveTest do
     |> render_click()
 
     view
-    |> form("form", api: %{
-      alpaca_api_key: "PKNEWKEY123",
-      alpaca_secret_key: "secret123"
-    })
+    |> form("form",
+      api: %{
+        alpaca_api_key: "PKNEWKEY123",
+        alpaca_secret_key: "secret123"
+      }
+    )
     |> render_submit()
 
     assert render(view) =~ "API configuration saved successfully"
@@ -276,18 +284,21 @@ defmodule PilotDeskWeb.SettingsLiveTest do
     view
     |> element("button", "Trading")
     |> render_click()
+
     assert has_element?(view, "button", "Save Trading Settings")
 
     # Risk
     view
     |> element("button", "Risk Management")
     |> render_click()
+
     assert has_element?(view, "button", "Save Risk Settings")
 
     # API
     view
     |> element("button", "API Configuration")
     |> render_click()
+
     assert has_element?(view, "button", "Save API Configuration")
   end
 

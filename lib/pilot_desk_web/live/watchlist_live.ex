@@ -4,7 +4,8 @@ defmodule PilotDeskWeb.WatchlistLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      :timer.send_interval(2000, self(), :update_prices)
+      # Subscribe to real-time market data updates
+      PilotDesk.MarketData.Server.subscribe_all()
     end
 
     items = mock_watchlist_items()
@@ -24,28 +25,89 @@ defmodule PilotDeskWeb.WatchlistLive do
 
   defp mock_watchlist_items do
     [
-      %{id: "AAPL", symbol: "AAPL", name: "Apple Inc.", price: 178.52, change: 2.34, change_percent: 1.33, volume: "52.3M", added_at: ~U[2025-01-25 09:30:00Z]},
-      %{id: "MSFT", symbol: "MSFT", name: "Microsoft Corporation", price: 412.75, change: -3.21, change_percent: -0.77, volume: "28.1M", added_at: ~U[2025-01-24 14:20:00Z]},
-      %{id: "GOOGL", symbol: "GOOGL", name: "Alphabet Inc.", price: 145.63, change: 1.87, change_percent: 1.30, volume: "18.9M", added_at: ~U[2025-01-23 11:15:00Z]},
-      %{id: "TSLA", symbol: "TSLA", name: "Tesla, Inc.", price: 195.24, change: -4.52, change_percent: -2.26, volume: "103.5M", added_at: ~U[2025-01-22 10:00:00Z]},
-      %{id: "NVDA", symbol: "NVDA", name: "NVIDIA Corporation", price: 875.89, change: 12.45, change_percent: 1.44, volume: "42.7M", added_at: ~U[2025-01-21 13:45:00Z]},
-      %{id: "SPY", symbol: "SPY", name: "SPDR S&P 500 ETF", price: 482.31, change: 0.95, change_percent: 0.20, volume: "67.2M", added_at: ~U[2025-01-20 09:30:00Z]}
+      %{
+        id: "AAPL",
+        symbol: "AAPL",
+        name: "Apple Inc.",
+        price: 178.52,
+        change: 2.34,
+        change_percent: 1.33,
+        volume: "52.3M",
+        added_at: ~U[2025-01-25 09:30:00Z]
+      },
+      %{
+        id: "MSFT",
+        symbol: "MSFT",
+        name: "Microsoft Corporation",
+        price: 412.75,
+        change: -3.21,
+        change_percent: -0.77,
+        volume: "28.1M",
+        added_at: ~U[2025-01-24 14:20:00Z]
+      },
+      %{
+        id: "GOOGL",
+        symbol: "GOOGL",
+        name: "Alphabet Inc.",
+        price: 145.63,
+        change: 1.87,
+        change_percent: 1.30,
+        volume: "18.9M",
+        added_at: ~U[2025-01-23 11:15:00Z]
+      },
+      %{
+        id: "TSLA",
+        symbol: "TSLA",
+        name: "Tesla, Inc.",
+        price: 195.24,
+        change: -4.52,
+        change_percent: -2.26,
+        volume: "103.5M",
+        added_at: ~U[2025-01-22 10:00:00Z]
+      },
+      %{
+        id: "NVDA",
+        symbol: "NVDA",
+        name: "NVIDIA Corporation",
+        price: 875.89,
+        change: 12.45,
+        change_percent: 1.44,
+        volume: "42.7M",
+        added_at: ~U[2025-01-21 13:45:00Z]
+      },
+      %{
+        id: "SPY",
+        symbol: "SPY",
+        name: "SPDR S&P 500 ETF",
+        price: 482.31,
+        change: 0.95,
+        change_percent: 0.20,
+        volume: "67.2M",
+        added_at: ~U[2025-01-20 09:30:00Z]
+      }
     ]
   end
 
   @impl true
-  def handle_info(:update_prices, socket) do
-    # Simulate price updates
+  def handle_info({:market_update, market_data}, socket) do
+    # Update watchlist items with real-time market data
     updated_items =
       socket.assigns.items_map
       |> Map.values()
       |> Enum.map(fn item ->
-        price_change = (:rand.uniform(200) - 100) / 100
-        new_price = Float.round(item.price + price_change, 2)
-        new_change = Float.round(new_price - (item.price - item.change), 2)
-        new_change_percent = Float.round(new_change / (new_price - new_change) * 100, 2)
+        case Map.get(market_data, item.symbol) do
+          nil ->
+            item
 
-        %{item | price: new_price, change: new_change, change_percent: new_change_percent}
+          data ->
+            %{
+              item
+              | price: data.price,
+                change: data.change,
+                change_percent: data.change_percent,
+                volume: format_volume(data.volume)
+            }
+        end
       end)
 
     {:noreply,
@@ -54,6 +116,14 @@ defmodule PilotDeskWeb.WatchlistLive do
      |> assign(:gainers_count, Enum.count(updated_items, fn item -> item.change >= 0 end))
      |> assign(:losers_count, Enum.count(updated_items, fn item -> item.change < 0 end))
      |> stream(:watchlist_items, updated_items, reset: true)}
+  end
+
+  defp format_volume(volume) when is_integer(volume) do
+    cond do
+      volume >= 1_000_000 -> "#{Float.round(volume / 1_000_000, 1)}M"
+      volume >= 1_000 -> "#{Float.round(volume / 1_000, 1)}K"
+      true -> "#{volume}"
+    end
   end
 
   @impl true
@@ -83,8 +153,14 @@ defmodule PilotDeskWeb.WatchlistLive do
      socket
      |> assign(:items_map, Map.put(socket.assigns.items_map, symbol, new_item))
      |> assign(:item_count, socket.assigns.item_count + 1)
-     |> assign(:gainers_count, if(change >= 0, do: socket.assigns.gainers_count + 1, else: socket.assigns.gainers_count))
-     |> assign(:losers_count, if(change < 0, do: socket.assigns.losers_count + 1, else: socket.assigns.losers_count))
+     |> assign(
+       :gainers_count,
+       if(change >= 0, do: socket.assigns.gainers_count + 1, else: socket.assigns.gainers_count)
+     )
+     |> assign(
+       :losers_count,
+       if(change < 0, do: socket.assigns.losers_count + 1, else: socket.assigns.losers_count)
+     )
      |> stream_insert(:watchlist_items, new_item, at: 0)
      |> assign(:search_form, to_form(%{"symbol" => ""}, as: :search))
      |> put_flash(:info, "Added #{symbol} to watchlist")}
@@ -101,8 +177,20 @@ defmodule PilotDeskWeb.WatchlistLive do
          socket
          |> assign(:items_map, Map.delete(socket.assigns.items_map, symbol))
          |> assign(:item_count, socket.assigns.item_count - 1)
-         |> assign(:gainers_count, if(item.change >= 0, do: socket.assigns.gainers_count - 1, else: socket.assigns.gainers_count))
-         |> assign(:losers_count, if(item.change < 0, do: socket.assigns.losers_count - 1, else: socket.assigns.losers_count))
+         |> assign(
+           :gainers_count,
+           if(item.change >= 0,
+             do: socket.assigns.gainers_count - 1,
+             else: socket.assigns.gainers_count
+           )
+         )
+         |> assign(
+           :losers_count,
+           if(item.change < 0,
+             do: socket.assigns.losers_count - 1,
+             else: socket.assigns.losers_count
+           )
+         )
          |> stream_delete(:watchlist_items, item)
          |> put_flash(:info, "Removed #{symbol} from watchlist")}
     end
@@ -150,8 +238,7 @@ defmodule PilotDeskWeb.WatchlistLive do
               type="submit"
               class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
             >
-              <.icon name="hero-plus" class="w-5 h-5" />
-              Add to Watchlist
+              <.icon name="hero-plus" class="w-5 h-5" /> Add to Watchlist
             </button>
           </.form>
         </div>
@@ -182,7 +269,11 @@ defmodule PilotDeskWeb.WatchlistLive do
                   </th>
                 </tr>
               </thead>
-              <tbody id="watchlist" phx-update="stream" class="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody
+                id="watchlist"
+                phx-update="stream"
+                class="divide-y divide-gray-200 dark:divide-gray-700"
+              >
                 <tr id="empty-state" class="hidden only:table-row">
                   <td colspan="6" class="text-center py-12">
                     <.icon name="hero-eye-slash" class="w-12 h-12 mx-auto text-gray-400 mb-4" />

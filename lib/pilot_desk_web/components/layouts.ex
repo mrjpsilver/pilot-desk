@@ -45,7 +45,11 @@ defmodule PilotDeskWeb.Layouts do
           <%!-- Logo --%>
           <div class="flex items-center gap-3">
             <.link navigate={~p"/"} class="flex items-center gap-2 group">
-              <img src={~p"/images/logo.svg"} width="32" class="group-hover:scale-110 transition-transform" />
+              <img
+                src={~p"/images/logo.svg"}
+                width="32"
+                class="group-hover:scale-110 transition-transform"
+              />
               <span class="text-xl font-bold text-gray-900 dark:text-gray-100">PilotDesk</span>
             </.link>
           </div>

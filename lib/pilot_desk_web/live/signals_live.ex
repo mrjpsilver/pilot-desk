@@ -16,7 +16,10 @@ defmodule PilotDeskWeb.SignalsLive do
      |> assign(:current_mode, :sandbox)
      |> assign(:current_page, :signals)
      |> assign(:filter, :all)
-     |> assign(:alert_form, to_form(%{"symbol" => "", "condition" => "above", "price" => ""}, as: :alert))
+     |> assign(
+       :alert_form,
+       to_form(%{"symbol" => "", "condition" => "above", "price" => ""}, as: :alert)
+     )
      |> assign(:signals_map, Map.new(signals, fn signal -> {signal.id, signal} end))
      |> assign(:alerts_map, Map.new(alerts, fn alert -> {alert.id, alert} end))
      |> assign(:signal_count, length(signals))
@@ -202,7 +205,10 @@ defmodule PilotDeskWeb.SignalsLive do
        |> assign(:alerts_map, Map.put(socket.assigns.alerts_map, new_alert.id, new_alert))
        |> assign(:alert_count, socket.assigns.alert_count + 1)
        |> stream_insert(:alerts, new_alert, at: 0)
-       |> assign(:alert_form, to_form(%{"symbol" => "", "condition" => "above", "price" => ""}, as: :alert))
+       |> assign(
+         :alert_form,
+         to_form(%{"symbol" => "", "condition" => "above", "price" => ""}, as: :alert)
+       )
        |> put_flash(:info, "Alert created for #{symbol}")}
     else
       {:noreply, put_flash(socket, :error, "Please fill in all fields")}
@@ -261,7 +267,8 @@ defmodule PilotDeskWeb.SignalsLive do
                     class={[
                       "px-3 py-1 text-sm font-medium rounded transition-colors",
                       @filter == :all && "bg-blue-600 text-white",
-                      @filter != :all && "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                      @filter != :all &&
+                        "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
                     ]}
                   >
                     All
@@ -272,7 +279,8 @@ defmodule PilotDeskWeb.SignalsLive do
                     class={[
                       "px-3 py-1 text-sm font-medium rounded transition-colors",
                       @filter == :active && "bg-blue-600 text-white",
-                      @filter != :active && "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                      @filter != :active &&
+                        "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
                     ]}
                   >
                     Active
@@ -283,7 +291,8 @@ defmodule PilotDeskWeb.SignalsLive do
                     class={[
                       "px-3 py-1 text-sm font-medium rounded transition-colors",
                       @filter == :pending && "bg-blue-600 text-white",
-                      @filter != :pending && "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                      @filter != :pending &&
+                        "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
                     ]}
                   >
                     Pending
@@ -315,17 +324,23 @@ defmodule PilotDeskWeb.SignalsLive do
                       </div>
                       <span class={[
                         "px-2 py-1 text-xs font-semibold rounded-full",
-                        signal.type == :long && "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
-                        signal.type == :short && "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
+                        signal.type == :long &&
+                          "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
+                        signal.type == :short &&
+                          "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
                       ]}>
                         {signal.type |> to_string() |> String.upcase()}
                       </span>
                       <span class={[
                         "px-2 py-1 text-xs font-medium rounded",
-                        signal.status == :active && "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200",
-                        signal.status == :pending && "bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200",
-                        signal.status == :executed && "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
-                        signal.status == :cancelled && "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+                        signal.status == :active &&
+                          "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200",
+                        signal.status == :pending &&
+                          "bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200",
+                        signal.status == :executed &&
+                          "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
+                        signal.status == :cancelled &&
+                          "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
                       ]}>
                         {signal.status |> to_string() |> String.capitalize()}
                       </span>
@@ -460,7 +475,8 @@ defmodule PilotDeskWeb.SignalsLive do
                   class={[
                     "border rounded-lg p-3",
                     alert.status == :active && "border-gray-200 dark:border-gray-700",
-                    alert.status == :triggered && "border-green-500 dark:border-green-600 bg-green-50 dark:bg-green-900/20"
+                    alert.status == :triggered &&
+                      "border-green-500 dark:border-green-600 bg-green-50 dark:bg-green-900/20"
                   ]}
                 >
                   <div class="flex items-start justify-between mb-2">
@@ -484,7 +500,10 @@ defmodule PilotDeskWeb.SignalsLive do
                   <div class="text-xs text-gray-600 dark:text-gray-400">
                     Current: ${alert.current_price}
                   </div>
-                  <div :if={alert.status == :triggered} class="mt-2 text-xs font-medium text-green-700 dark:text-green-300">
+                  <div
+                    :if={alert.status == :triggered}
+                    class="mt-2 text-xs font-medium text-green-700 dark:text-green-300"
+                  >
                     Triggered {Calendar.strftime(alert.triggered_at, "%b %d at %I:%M %p")}
                   </div>
                 </div>

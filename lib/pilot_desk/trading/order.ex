@@ -24,7 +24,33 @@ defmodule PilotDesk.Trading.Order do
   @doc false
   def changeset(order, attrs) do
     order
-    |> cast(attrs, [:symbol, :side, :order_type, :quantity, :limit_price, :stop_price, :status, :submitted_at, :filled_at, :cancelled_at, :filled_quantity, :filled_avg_price])
-    |> validate_required([:symbol, :side, :order_type, :quantity, :limit_price, :stop_price, :status, :submitted_at, :filled_at, :cancelled_at, :filled_quantity, :filled_avg_price])
+    |> cast(attrs, [
+      :symbol,
+      :side,
+      :order_type,
+      :quantity,
+      :limit_price,
+      :stop_price,
+      :status,
+      :submitted_at,
+      :filled_at,
+      :cancelled_at,
+      :filled_quantity,
+      :filled_avg_price
+    ])
+    |> validate_required([
+      :symbol,
+      :side,
+      :order_type,
+      :quantity,
+      :limit_price,
+      :stop_price,
+      :status,
+      :submitted_at,
+      :filled_at,
+      :cancelled_at,
+      :filled_quantity,
+      :filled_avg_price
+    ])
   end
 end
