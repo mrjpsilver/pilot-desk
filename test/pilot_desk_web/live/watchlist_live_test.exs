@@ -2,6 +2,30 @@ defmodule PilotDeskWeb.WatchlistLiveTest do
   use PilotDeskWeb.ConnCase
 
   import Phoenix.LiveViewTest
+  alias PilotDesk.{Accounts, Watchlist}
+
+  setup do
+    # Create a dummy user first (ID 1) so test user becomes ID 2 (matching hardcoded ID in WatchlistLive)
+    {:ok, _dummy} = Accounts.create_user(%{
+      email: "dummy@example.com",
+      name: "Dummy User"
+    })
+
+    # Create test user (will be ID 2)
+    {:ok, user} = Accounts.create_user(%{
+      email: "test@example.com",
+      name: "Test User"
+    })
+
+    {:ok, [account | _]} = Accounts.create_default_accounts(user.id)
+
+    # Add some watchlist items for user ID 2
+    {:ok, _} = Watchlist.add_symbol(user.id, "AAPL", "Test Apple")
+    {:ok, _} = Watchlist.add_symbol(user.id, "MSFT", "Test Microsoft")
+    {:ok, _} = Watchlist.add_symbol(user.id, "GOOGL", "Test Google")
+
+    %{user: user, account: account}
+  end
 
   test "renders watchlist page", %{conn: conn} do
     {:ok, _view, html} = live(conn, ~p"/watchlist")

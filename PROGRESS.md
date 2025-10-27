@@ -166,3 +166,40 @@ Phase 0: Project Foundation & Setup
   - Query helpers for filtering and searching
   - Business logic functions (P&L calculations, signal statistics, etc.)
   - All code compiles successfully
+  - Comprehensive seed data with demo user, accounts, watchlist, positions, journal entries
+  - WatchlistLive wired to database for full CRUD operations
+
+  2.3 Mock Order Execution ✅
+
+  - Built OrderExecution.MockBroker module with full order execution pipeline:
+    - Accepts market and limit orders with validation
+    - Validates account balance and buying power before execution
+    - Determines fill prices (market price for market orders, conditional for limits)
+    - Creates Order records in database with proper status tracking
+    - Simulates fill latency (instant for sandbox, 500-1500ms for simulation)
+    - Adds realistic slippage for simulation mode (-0.1% to +0.1%)
+    - Calculates commissions ($0 for sandbox, $1 for simulation)
+  - Position management features:
+    - Creates new positions on buy orders
+    - Averages position entry price on multiple buys
+    - Closes or reduces positions on sell orders
+    - Calculates realized and unrealized P&L
+    - Updates position quantity and prices
+  - Account balance management:
+    - Deducts cost + commission on buys
+    - Adds proceeds - commission on sells
+    - Updates both balance and buying power
+    - Transaction safety with proper error handling
+  - Trade record creation:
+    - Links trades to orders
+    - Records execution price, quantity, and timestamp
+    - Tracks commission per trade
+  - Comprehensive test coverage (7 tests):
+    - Market buy orders
+    - Market sell orders (closing positions)
+    - Insufficient buying power validation
+    - Selling without position validation
+    - Commission calculation by mode
+    - Position averaging on multiple buys
+    - Full order lifecycle (create → fill → trade → position → balance update)
+  - All tests passing with no warnings
