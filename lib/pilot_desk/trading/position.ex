@@ -31,19 +31,16 @@ defmodule PilotDesk.Trading.Position do
       :exit_price,
       :status,
       :unrealized_pnl,
-      :realized_pnl
+      :realized_pnl,
+      :account_id
     ])
     |> validate_required([
       :symbol,
       :quantity,
       :entry_price,
-      :current_price,
       :entry_time,
-      :exit_time,
-      :exit_price,
       :status,
-      :unrealized_pnl,
-      :realized_pnl
+      :account_id
     ])
   end
 end

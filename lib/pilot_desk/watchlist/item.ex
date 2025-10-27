@@ -14,7 +14,7 @@ defmodule PilotDesk.Watchlist.Item do
   @doc false
   def changeset(item, attrs) do
     item
-    |> cast(attrs, [:symbol, :notes, :added_at])
-    |> validate_required([:symbol, :notes, :added_at])
+    |> cast(attrs, [:symbol, :notes, :added_at, :user_id])
+    |> validate_required([:symbol, :added_at, :user_id])
   end
 end

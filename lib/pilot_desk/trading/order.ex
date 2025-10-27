@@ -36,21 +36,18 @@ defmodule PilotDesk.Trading.Order do
       :filled_at,
       :cancelled_at,
       :filled_quantity,
-      :filled_avg_price
+      :filled_avg_price,
+      :account_id,
+      :position_id
     ])
     |> validate_required([
       :symbol,
       :side,
       :order_type,
       :quantity,
-      :limit_price,
-      :stop_price,
       :status,
       :submitted_at,
-      :filled_at,
-      :cancelled_at,
-      :filled_quantity,
-      :filled_avg_price
+      :account_id
     ])
   end
 end

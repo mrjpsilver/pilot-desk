@@ -16,7 +16,7 @@ defmodule PilotDesk.Accounts.Account do
   @doc false
   def changeset(account, attrs) do
     account
-    |> cast(attrs, [:account_type, :balance, :buying_power, :equity, :active])
-    |> validate_required([:account_type, :balance, :buying_power, :equity, :active])
+    |> cast(attrs, [:account_type, :balance, :buying_power, :equity, :active, :user_id])
+    |> validate_required([:account_type, :balance, :buying_power, :equity, :active, :user_id])
   end
 end

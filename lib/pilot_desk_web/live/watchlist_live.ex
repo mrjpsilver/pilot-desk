@@ -1,5 +1,9 @@
 defmodule PilotDeskWeb.WatchlistLive do
   use PilotDeskWeb, :live_view
+  alias PilotDesk.Watchlist
+
+  # Hardcoded demo user ID until we have authentication
+  @demo_user_id 2
 
   @impl true
   def mount(_params, _session, socket) do
@@ -8,7 +12,8 @@ defmodule PilotDeskWeb.WatchlistLive do
       PilotDesk.MarketData.Server.subscribe_all()
     end
 
-    items = mock_watchlist_items()
+    # Load watchlist items from database
+    items = load_watchlist_items()
 
     {:ok,
      socket
@@ -23,69 +28,48 @@ defmodule PilotDeskWeb.WatchlistLive do
      |> stream(:watchlist_items, items)}
   end
 
-  defp mock_watchlist_items do
-    [
+  defp load_watchlist_items do
+    # Load from database using Watchlist context
+    watchlist_items = Watchlist.list_user_items(@demo_user_id)
+
+    # Get initial market data for symbols
+    market_data = PilotDesk.MarketData.Server.get_all_prices()
+
+    # Transform database items to display format with live market data
+    Enum.map(watchlist_items, fn db_item ->
+      data = Map.get(market_data, db_item.symbol, %{
+        price: 0.0,
+        change: 0.0,
+        change_percent: 0.0,
+        volume: 0
+      })
+
       %{
-        id: "AAPL",
-        symbol: "AAPL",
-        name: "Apple Inc.",
-        price: 178.52,
-        change: 2.34,
-        change_percent: 1.33,
-        volume: "52.3M",
-        added_at: ~U[2025-01-25 09:30:00Z]
-      },
-      %{
-        id: "MSFT",
-        symbol: "MSFT",
-        name: "Microsoft Corporation",
-        price: 412.75,
-        change: -3.21,
-        change_percent: -0.77,
-        volume: "28.1M",
-        added_at: ~U[2025-01-24 14:20:00Z]
-      },
-      %{
-        id: "GOOGL",
-        symbol: "GOOGL",
-        name: "Alphabet Inc.",
-        price: 145.63,
-        change: 1.87,
-        change_percent: 1.30,
-        volume: "18.9M",
-        added_at: ~U[2025-01-23 11:15:00Z]
-      },
-      %{
-        id: "TSLA",
-        symbol: "TSLA",
-        name: "Tesla, Inc.",
-        price: 195.24,
-        change: -4.52,
-        change_percent: -2.26,
-        volume: "103.5M",
-        added_at: ~U[2025-01-22 10:00:00Z]
-      },
-      %{
-        id: "NVDA",
-        symbol: "NVDA",
-        name: "NVIDIA Corporation",
-        price: 875.89,
-        change: 12.45,
-        change_percent: 1.44,
-        volume: "42.7M",
-        added_at: ~U[2025-01-21 13:45:00Z]
-      },
-      %{
-        id: "SPY",
-        symbol: "SPY",
-        name: "SPDR S&P 500 ETF",
-        price: 482.31,
-        change: 0.95,
-        change_percent: 0.20,
-        volume: "67.2M",
-        added_at: ~U[2025-01-20 09:30:00Z]
+        id: Integer.to_string(db_item.id),
+        db_id: db_item.id,
+        symbol: db_item.symbol,
+        name: get_symbol_name(db_item.symbol),
+        notes: db_item.notes,
+        price: data.price,
+        change: data.change,
+        change_percent: data.change_percent,
+        volume: format_volume(data.volume),
+        added_at: db_item.added_at
       }
-    ]
+    end)
+  end
+
+  defp get_symbol_name(symbol) do
+    # In a real app, this would come from a symbol lookup service
+    case symbol do
+      "AAPL" -> "Apple Inc."
+      "MSFT" -> "Microsoft Corporation"
+      "GOOGL" -> "Alphabet Inc."
+      "TSLA" -> "Tesla, Inc."
+      "NVDA" -> "NVIDIA Corporation"
+      "SPY" -> "SPDR S&P 500 ETF"
+      _ -> "#{symbol} Company"
+    end
   end
 
   @impl true
@@ -134,36 +118,75 @@ defmodule PilotDeskWeb.WatchlistLive do
   end
 
   @impl true
-  def handle_event("add_symbol", %{"symbol" => symbol}, socket) do
-    # Mock adding a symbol
-    change = (:rand.uniform(10) - 5) * 1.0
+  def handle_event("add_symbol", %{"search" => %{"symbol" => symbol}}, socket) when symbol != "" do
+    symbol_upper = String.upcase(String.trim(symbol))
 
-    new_item = %{
-      id: symbol,
-      symbol: symbol,
-      name: "#{symbol} Company",
-      price: :rand.uniform(500) + 50.0,
-      change: change,
-      change_percent: (:rand.uniform(500) - 250) / 100,
-      volume: "#{:rand.uniform(100)}M",
-      added_at: DateTime.utc_now()
-    }
+    # Check if already in watchlist
+    if Map.has_key?(socket.assigns.items_map, symbol_upper) do
+      {:noreply,
+       socket
+       |> put_flash(:error, "#{symbol_upper} is already in your watchlist")
+       |> assign(:search_form, to_form(%{"symbol" => ""}, as: :search))}
+    else
+      # Add to database
+      case Watchlist.add_symbol(@demo_user_id, symbol_upper, "") do
+        {:ok, db_item} ->
+          # Get current market data
+          market_data = PilotDesk.MarketData.Server.get_all_prices()
+          data = Map.get(market_data, symbol_upper, %{
+            price: 0.0,
+            change: 0.0,
+            change_percent: 0.0,
+            volume: 0
+          })
 
-    {:noreply,
-     socket
-     |> assign(:items_map, Map.put(socket.assigns.items_map, symbol, new_item))
-     |> assign(:item_count, socket.assigns.item_count + 1)
-     |> assign(
-       :gainers_count,
-       if(change >= 0, do: socket.assigns.gainers_count + 1, else: socket.assigns.gainers_count)
-     )
-     |> assign(
-       :losers_count,
-       if(change < 0, do: socket.assigns.losers_count + 1, else: socket.assigns.losers_count)
-     )
-     |> stream_insert(:watchlist_items, new_item, at: 0)
-     |> assign(:search_form, to_form(%{"symbol" => ""}, as: :search))
-     |> put_flash(:info, "Added #{symbol} to watchlist")}
+          new_item = %{
+            id: Integer.to_string(db_item.id),
+            db_id: db_item.id,
+            symbol: db_item.symbol,
+            name: get_symbol_name(db_item.symbol),
+            notes: db_item.notes,
+            price: data.price,
+            change: data.change,
+            change_percent: data.change_percent,
+            volume: format_volume(data.volume),
+            added_at: db_item.added_at
+          }
+
+          {:noreply,
+           socket
+           |> assign(:items_map, Map.put(socket.assigns.items_map, symbol_upper, new_item))
+           |> assign(:item_count, socket.assigns.item_count + 1)
+           |> assign(
+             :gainers_count,
+             if(data.change >= 0, do: socket.assigns.gainers_count + 1, else: socket.assigns.gainers_count)
+           )
+           |> assign(
+             :losers_count,
+             if(data.change < 0, do: socket.assigns.losers_count + 1, else: socket.assigns.losers_count)
+           )
+           |> stream_insert(:watchlist_items, new_item, at: 0)
+           |> assign(:search_form, to_form(%{"symbol" => ""}, as: :search))
+           |> put_flash(:info, "Added #{symbol_upper} to watchlist")}
+
+        {:error, :already_exists} ->
+          {:noreply,
+           socket
+           |> put_flash(:error, "#{symbol_upper} is already in your watchlist")
+           |> assign(:search_form, to_form(%{"symbol" => ""}, as: :search))}
+
+        {:error, _changeset} ->
+          {:noreply,
+           socket
+           |> put_flash(:error, "Failed to add #{symbol_upper} to watchlist")
+           |> assign(:search_form, to_form(%{"symbol" => ""}, as: :search))}
+      end
+    end
+  end
+
+  @impl true
+  def handle_event("add_symbol", %{"search" => %{"symbol" => ""}}, socket) do
+    {:noreply, put_flash(socket, :error, "Please enter a symbol")}
   end
 
   @impl true
@@ -173,26 +196,33 @@ defmodule PilotDeskWeb.WatchlistLive do
         {:noreply, socket}
 
       item ->
-        {:noreply,
-         socket
-         |> assign(:items_map, Map.delete(socket.assigns.items_map, symbol))
-         |> assign(:item_count, socket.assigns.item_count - 1)
-         |> assign(
-           :gainers_count,
-           if(item.change >= 0,
-             do: socket.assigns.gainers_count - 1,
-             else: socket.assigns.gainers_count
-           )
-         )
-         |> assign(
-           :losers_count,
-           if(item.change < 0,
-             do: socket.assigns.losers_count - 1,
-             else: socket.assigns.losers_count
-           )
-         )
-         |> stream_delete(:watchlist_items, item)
-         |> put_flash(:info, "Removed #{symbol} from watchlist")}
+        # Remove from database
+        case Watchlist.remove_symbol(@demo_user_id, symbol) do
+          {:ok, _} ->
+            {:noreply,
+             socket
+             |> assign(:items_map, Map.delete(socket.assigns.items_map, symbol))
+             |> assign(:item_count, socket.assigns.item_count - 1)
+             |> assign(
+               :gainers_count,
+               if(item.change >= 0,
+                 do: socket.assigns.gainers_count - 1,
+                 else: socket.assigns.gainers_count
+               )
+             )
+             |> assign(
+               :losers_count,
+               if(item.change < 0,
+                 do: socket.assigns.losers_count - 1,
+                 else: socket.assigns.losers_count
+               )
+             )
+             |> stream_delete(:watchlist_items, item)
+             |> put_flash(:info, "Removed #{symbol} from watchlist")}
+
+          {:error, _} ->
+            {:noreply, put_flash(socket, :error, "Failed to remove #{symbol} from watchlist")}
+        end
     end
   end
 

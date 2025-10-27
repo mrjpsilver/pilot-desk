@@ -139,3 +139,30 @@ Phase 0: Project Foundation & Setup
     - Updates every second but only creates new candles at timeframe intervals
     - Supports symbol and timeframe switching (1m, 5m, 15m, 1h, 4h, 1d)
     - Smooth, professional day-trading chart experience
+
+  2.2 Database Schema & Contexts ✅
+
+  - Created 13 Ecto schemas for all domain entities:
+    - Users and Accounts (sandbox/simulation/live account types)
+    - Positions, Orders, and Trades (full trading lifecycle)
+    - Signals and SignalEvaluations (human-in-the-loop approval)
+    - Strategies (rules config and backtest results)
+    - Journal Entries (pre/post-trade documentation, emotional tracking)
+    - Watchlist Items (symbol tracking with notes)
+    - Alerts (price alerts with trigger conditions)
+    - Guardrail Rules and Violations (risk management)
+  - Created 13 database migrations with proper indexes and foreign keys
+  - Implemented 8 context modules with complete CRUD operations:
+    - PilotDesk.Accounts (user/account management, mode switching)
+    - PilotDesk.Trading (position/order/trade management, P&L calculations)
+    - PilotDesk.Signals (signal generation, evaluation, expiration)
+    - PilotDesk.Strategies (strategy CRUD, activation, default strategies)
+    - PilotDesk.Journal (entry management, tagging, search)
+    - PilotDesk.Watchlist (symbol tracking, notes)
+    - PilotDesk.Alerts (price alert creation, trigger evaluation)
+    - PilotDesk.Guardrails (rule management, violation tracking, validation)
+  - All contexts include helper functions for common operations
+  - Default data creation functions (accounts, strategies, guardrails)
+  - Query helpers for filtering and searching
+  - Business logic functions (P&L calculations, signal statistics, etc.)
+  - All code compiles successfully

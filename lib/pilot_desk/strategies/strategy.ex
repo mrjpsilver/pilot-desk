@@ -16,7 +16,7 @@ defmodule PilotDesk.Strategies.Strategy do
   @doc false
   def changeset(strategy, attrs) do
     strategy
-    |> cast(attrs, [:name, :description, :rules_config, :active, :backtest_results])
-    |> validate_required([:name, :description, :active])
+    |> cast(attrs, [:name, :description, :rules_config, :active, :backtest_results, :user_id])
+    |> validate_required([:name, :description, :active, :user_id])
   end
 end

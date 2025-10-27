@@ -26,16 +26,14 @@ defmodule PilotDesk.Journal.Entry do
       :execution_notes,
       :post_trade_review,
       :emotional_state,
-      :tags
+      :tags,
+      :user_id,
+      :trade_id
     ])
     |> validate_required([
       :symbol,
       :entry_date,
-      :pre_trade_plan,
-      :execution_notes,
-      :post_trade_review,
-      :emotional_state,
-      :tags
+      :user_id
     ])
   end
 end

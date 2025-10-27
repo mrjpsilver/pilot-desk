@@ -17,7 +17,7 @@ defmodule PilotDesk.Trading.Trade do
   @doc false
   def changeset(trade, attrs) do
     trade
-    |> cast(attrs, [:symbol, :side, :quantity, :price, :executed_at, :commission])
-    |> validate_required([:symbol, :side, :quantity, :price, :executed_at, :commission])
+    |> cast(attrs, [:symbol, :side, :quantity, :price, :executed_at, :commission, :order_id])
+    |> validate_required([:symbol, :side, :quantity, :price, :executed_at])
   end
 end

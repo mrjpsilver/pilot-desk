@@ -15,7 +15,7 @@ defmodule PilotDesk.Guardrails.Rule do
   @doc false
   def changeset(rule, attrs) do
     rule
-    |> cast(attrs, [:rule_type, :parameters, :active, :priority])
-    |> validate_required([:rule_type, :active, :priority])
+    |> cast(attrs, [:rule_type, :parameters, :active, :priority, :user_id])
+    |> validate_required([:rule_type, :active, :priority, :user_id])
   end
 end

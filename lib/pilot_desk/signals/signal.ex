@@ -29,18 +29,17 @@ defmodule PilotDesk.Signals.Signal do
       :generated_at,
       :expires_at,
       :status,
-      :reasoning
+      :reasoning,
+      :strategy_id
     ])
     |> validate_required([
       :symbol,
       :signal_type,
       :confidence,
-      :price_target,
-      :stop_loss,
       :generated_at,
       :expires_at,
       :status,
-      :reasoning
+      :strategy_id
     ])
   end
 end

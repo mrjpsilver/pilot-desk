@@ -15,7 +15,7 @@ defmodule PilotDesk.Signals.SignalEvaluation do
   @doc false
   def changeset(signal_evaluation, attrs) do
     signal_evaluation
-    |> cast(attrs, [:decision, :notes, :evaluated_at])
-    |> validate_required([:decision, :notes, :evaluated_at])
+    |> cast(attrs, [:decision, :notes, :evaluated_at, :signal_id, :user_id])
+    |> validate_required([:decision, :evaluated_at, :signal_id, :user_id])
   end
 end
